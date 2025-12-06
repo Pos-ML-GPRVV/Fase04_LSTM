@@ -1,0 +1,39 @@
+# =========================
+# Python / Projeto Fase04_LSTM
+# =========================
+
+# Bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+
+# Virtual envs
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+
+# Ferramentas / IDE
+.vscode/
+.idea/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Dados locais / bancos
+data/*.db
+data/*.sqlite
+*.sqlite3
+
+# Arquivos de configuração sensíveis
+.env
+*.env
