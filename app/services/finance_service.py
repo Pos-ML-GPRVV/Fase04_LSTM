@@ -4,8 +4,7 @@ from datetime import datetime
 import yfinance as yf
 import pandas as pd
 from sqlalchemy.orm import Session
-
-from .. import models, schemas
+from models import Price
 
 
 def fetch_prices_from_yfinance(
@@ -47,14 +46,14 @@ def fetch_prices_from_yfinance(
 
 def save_prices_to_db(
     db: Session, symbol: str, df: pd.DataFrame
-) -> List[models.Price]:
+) -> List[Price]:
     """
     Recebe um DataFrame com preços e grava cada linha na tabela prices.
     """
     records = []
 
     for _, row in df.iterrows():
-        price = models.Price(
+        price = Price(
             symbol=symbol,
             date=row["date"],
             open=float(row["open"]),

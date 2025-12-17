@@ -2,9 +2,10 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 
-from .database import Base, engine, get_db
-from . import models, schemas
-from .services.finance_service import fetch_prices_from_yfinance, save_prices_to_db
+from database import Base, engine, get_db
+from models import Price
+from schemas import PriceResponse, CollectRequest
+from services.finance_service import fetch_prices_from_yfinance, save_prices_to_db
 
 # cria as tabelas no banco (se ainda não existirem)
 Base.metadata.create_all(bind=engine)
@@ -17,9 +18,9 @@ def read_root():
     return {"status": "ok", "message": "API de coleta de dados de ações"}
 
 
-@app.post("/collect", response_model=List[schemas.PriceResponse])
+@app.post("/collect", response_model=List[PriceResponse])
 def collect_prices(
-    request: schemas.CollectRequest,
+    request: CollectRequest,
     db: Session = Depends(get_db),
 ):
     """
@@ -44,7 +45,7 @@ def collect_prices(
     return records
 
 
-@app.get("/prices/{symbol}", response_model=List[schemas.PriceResponse])
+@app.get("/prices/{symbol}", response_model=List[PriceResponse])
 def get_prices(
     symbol: str,
     limit: int = 100,
@@ -54,9 +55,9 @@ def get_prices(
     Retorna os últimos 'limit' registros de um símbolo no banco.
     """
     query = (
-        db.query(models.Price)
-        .filter(models.Price.symbol == symbol)
-        .order_by(models.Price.date.desc())
+        db.query(Price)
+        .filter(Price.symbol == symbol)
+        .order_by(Price.date.desc())
         .limit(limit)
     )
 
