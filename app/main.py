@@ -1,64 +1,41 @@
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
-from typing import List
+from fastapi import FastAPI, HTTPException
+# Importação absoluta partindo da raiz 'app'
+from app.services.lsm.lsm import LSM
 
-from database import Base, engine, get_db
-from models import Price
-from schemas import PriceResponse, CollectRequest
-from services.finance_service import fetch_prices_from_yfinance, save_prices_to_db
-
-# cria as tabelas no banco (se ainda não existirem)
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="Stock Collector API", version="0.1.0")
-
+app = FastAPI(title="LSTM Stock Predictor API", version="0.1.0")
 
 @app.get("/")
 def read_root():
-    return {"status": "ok", "message": "API de coleta de dados de ações"}
+    return {"message": "API de Previsão LSTM está online"}
 
-
-@app.post("/collect", response_model=List[PriceResponse])
-def collect_prices(
-    request: CollectRequest,
-    db: Session = Depends(get_db),
-):
-    """
-    Endpoint que:
-    - recebe symbol, data inicial, data final, intervalo
-    - baixa os dados no yfinance
-    - grava no banco
-    - retorna as linhas gravadas
-    """
-    df = fetch_prices_from_yfinance(
-        symbol=request.symbol,
-        start_date=request.start_date,
-        end_date=request.end_date,
-        interval=request.interval,
-    )
-
-    if df.empty:
-        raise HTTPException(status_code=404, detail="Nenhum dado retornado pelo yfinance")
-
-    records = save_prices_to_db(db, request.symbol, df)
-
-    return records
-
-
-@app.get("/prices/{symbol}", response_model=List[PriceResponse])
-def get_prices(
-    symbol: str,
-    limit: int = 100,
-    db: Session = Depends(get_db),
-):
-    """
-    Retorna os últimos 'limit' registros de um símbolo no banco.
-    """
-    query = (
-        db.query(Price)
-        .filter(Price.symbol == symbol)
-        .order_by(Price.date.desc())
-        .limit(limit)
-    )
-
-    return list(query)
+@app.get("/predict-tomorrow/{ticker}")
+def get_prediction(ticker: str):
+    try:
+        predictor = LSM(tickers=ticker, prediction_days=60)
+        
+        prediction = predictor.predict_tomorrow()
+        
+        return {
+            "ticker": ticker,
+            "prediction_next_close": str(prediction),
+            "currency": "BRL",
+            "info": "Valor calculado usando rede neural LSTM"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao processar {ticker}: {str(e)}")
+    
+@app.get("/predict-future-sequence/{ticker}/{days_to_forecast}")
+def get_prediction(ticker: str, days_to_forecast: int):
+    try:
+        predictor = LSM(tickers=ticker, prediction_days=60)
+        
+        prediction = predictor.predict_future_sequence(days_to_forecast)
+        
+        return {
+            "ticker": ticker,
+            "prediction_next_close": str(prediction),
+            "currency": "BRL",
+            "info": "Valor calculado usando rede neural LSTM"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao processar {ticker}: {str(e)}")
