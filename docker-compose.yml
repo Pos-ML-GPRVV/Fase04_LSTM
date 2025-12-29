@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lstm-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persistir banco de dados SQLite
+      - ./data:/app/data
+      # Persistir modelos treinados
+      - ./app/services/lsm/model:/app/app/services/lsm/model
+      # Persistir scalers
+      - ./app/services/lsm/scaler:/app/app/services/lsm/scaler
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
