@@ -1,8 +1,13 @@
 from fastapi import FastAPI, HTTPException
 # Importação absoluta partindo da raiz 'app'
 from app.services.lsm.lsm import LSM
+from prometheus_fastapi_instrumentator import Instrumentator
 
 app = FastAPI(title="LSTM Stock Predictor API", version="0.1.0")
+
+# Instrumentar a aplicação para expor métricas Prometheus
+instrumentator = Instrumentator()
+instrumentator.instrument(app).expose(app)
 
 @app.get("/")
 def read_root():
